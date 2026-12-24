@@ -11,6 +11,12 @@ enum UpdateCheck {
     /// Used when the TestFlight app is not installed.
     static let testFlightWeb = URL(string: "https://testflight.apple.com/join/Nw6wue3r")!
 
+    static func openTestFlight(with openURL: OpenURLAction) {
+        openURL(testFlightApp) { opened in
+            if !opened { openURL(testFlightWeb) }
+        }
+    }
+
     /// True when a newer build is listed. Any failure (offline, missing or unreadable
     /// file) means false: the check never gets in the way.
     static func isOutdated() async -> Bool {
@@ -37,11 +43,7 @@ struct UpdatePrompt: ViewModifier {
                 if await UpdateCheck.isOutdated() { outdated = true }
             }
             .alert("Update available", isPresented: $outdated) {
-                Button("Open TestFlight") {
-                    openURL(UpdateCheck.testFlightApp) { opened in
-                        if !opened { openURL(UpdateCheck.testFlightWeb) }
-                    }
-                }
+                Button("Open TestFlight") { UpdateCheck.openTestFlight(with: openURL) }
                 Button("Later", role: .cancel) {}
             } message: {
                 Text("A newer version of the app is available. Please update it in TestFlight.")

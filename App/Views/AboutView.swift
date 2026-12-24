@@ -2,6 +2,8 @@ import SwiftUI
 
 struct AboutView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @State private var outdated = false
     @State private var cleared = false
     @State private var confirming = false
 
@@ -45,9 +47,37 @@ struct AboutView: View {
                 } footer: {
                     Text("Data is saved on this device and reused for \(Int(APIClient.cacheLifetime / 60)) minutes. Pull down on a list to refresh sooner. Saved copies are also shown when you are offline, and resetting removes them. Cache age is that of the oldest saved copy.")
                 }
+                Section {
+                    VStack(spacing: 6) {
+                        Text(Self.version)
+                            .foregroundStyle(.secondary)
+                        if outdated {
+                            Button {
+                                UpdateCheck.openTestFlight(with: openURL)
+                            } label: {
+                                HStack(spacing: 5) {
+                                    Image(systemName: "arrow.down.circle.fill")
+                                    Text("An update is available")
+                                }
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                    }
+                    .font(.footnote)
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                }
             }
             .navigationTitle("About")
             .toolbar { Button("Done") { dismiss() } }
+            .task { outdated = await UpdateCheck.isOutdated() }
         }
+    }
+
+    private static var version: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "Version \(version) (build \(build))"
     }
 }

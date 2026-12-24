@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1 (Build 6) - 2026-12-24
+
+- About shows the version and build at the bottom, and says when an update is available.
+
 ## 0.1 (Build 5) - 2026-12-24
 
 - The app asks you to update, with a button to open TestFlight, when `version.txt` in this repository names a newer build. The button opens the TestFlight app.
