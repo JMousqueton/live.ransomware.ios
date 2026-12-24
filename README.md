@@ -8,6 +8,12 @@ read group profiles and see the trends. Written in SwiftUI, with no third-party 
 
 Public beta: [join on TestFlight](https://testflight.apple.com/join/Nw6wue3r). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
+<p align="center">
+  <img src="docs/screenshots/feed.png" alt="Feed of the latest victims" width="300">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/stats.png" alt="Statistics with claims per month and top groups" width="300">
+</p>
+
 ## Features
 
 - **Feed:** latest victims grouped by day, filtered by country and sector
