@@ -6,7 +6,10 @@ import SwiftUI
 /// once that build can be installed from TestFlight.
 enum UpdateCheck {
     static let versionFile = URL(string: "https://raw.githubusercontent.com/JMousqueton/live.ransomware.ios/main/version.txt")!
-    static let testFlight = URL(string: "https://testflight.apple.com/join/Nw6wue3r")!
+    /// Opens this app's page inside the TestFlight app.
+    static let testFlightApp = URL(string: "itms-beta://testflight.apple.com/join/Nw6wue3r")!
+    /// Used when the TestFlight app is not installed.
+    static let testFlightWeb = URL(string: "https://testflight.apple.com/join/Nw6wue3r")!
 
     /// True when a newer build is listed. Any failure (offline, missing or unreadable
     /// file) means false: the check never gets in the way.
@@ -34,7 +37,11 @@ struct UpdatePrompt: ViewModifier {
                 if await UpdateCheck.isOutdated() { outdated = true }
             }
             .alert("Update available", isPresented: $outdated) {
-                Button("Open TestFlight") { openURL(UpdateCheck.testFlight) }
+                Button("Open TestFlight") {
+                    openURL(UpdateCheck.testFlightApp) { opened in
+                        if !opened { openURL(UpdateCheck.testFlightWeb) }
+                    }
+                }
                 Button("Later", role: .cancel) {}
             } message: {
                 Text("A newer version of the app is available. Please update it in TestFlight.")
