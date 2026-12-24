@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1 (Build 5) - 2026-12-24
 
-- The app asks you to update, with a button to open TestFlight, when `version.txt` in this repository names a newer build.
+- The app asks you to update, with a button to open TestFlight, when `version.txt` in this repository names a newer build. The button opens the TestFlight app.
 
 ## 0.1 (Build 4) - 2026-12-24
 
