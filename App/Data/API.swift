@@ -5,6 +5,7 @@ enum APIError: LocalizedError {
     case rateLimited
     case notFound
     case server(Int)
+    case untrustedIssuer
 
     var errorDescription: String? {
         switch self {
@@ -12,6 +13,7 @@ enum APIError: LocalizedError {
         case .rateLimited: "Too many requests. Wait a moment, then try again."
         case .notFound: "This entry is no longer available."
         case .server(let code): "The server returned an error (HTTP \(code))."
+        case .untrustedIssuer: "The connection was refused: the server's certificate was not issued by the expected authority. A VPN or a proxy that inspects traffic can cause this."
         }
     }
 }
@@ -66,8 +68,9 @@ struct APIClient {
 
         var request = URLRequest(url: url, timeoutInterval: 60)
         request.setValue(token, forHTTPHeaderField: "X-API-KEY")
+        let issuer = IssuerCheck()
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
+            let (data, response) = try await URLSession.shared.data(for: request, delegate: issuer)
             switch (response as? HTTPURLResponse)?.statusCode ?? 0 {
             case 200:
                 let json = try JSON(data: data)
@@ -79,13 +82,14 @@ struct APIClient {
             case 429: throw APIError.rateLimited
             case let code: throw APIError.server(code)
             }
-        } catch let error as URLError where error.code != .cancelled {
-            // Offline: fall back to the last response saved for this address.
+        } catch let error as URLError where error.code != .cancelled || issuer.rejected {
+            // Offline or refused: fall back to the last response saved for this address.
             if let data = try? Data(contentsOf: cached) {
                 let saved = (try? cached.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
                 Self.freshness?.record(saved ?? .distantPast, offline: true)
                 return try JSON(data: data)
             }
+            if issuer.rejected { throw APIError.untrustedIssuer }
             throw error
         }
     }

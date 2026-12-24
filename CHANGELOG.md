@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1 (Build 4) - 2026-12-24
+
+### Security
+
+- The app only accepts the API's certificate when it chains to a Let's Encrypt root, so a proxy that inspects traffic is refused. On such a network, only data already saved on the device is shown.
+
+### Project
 
 - The API key moved to `App/Secrets.plist`, which is not part of the repository.
 - MIT license.
