@@ -1,0 +1,71 @@
+# Ransomware.live for iOS
+
+The iOS app for [Ransomware.live](https://www.ransomware.live): follow the claims ransomware groups publish, search them,
+read group profiles and see the trends. Written in SwiftUI, with no third-party libraries.
+
+> Entries are claims made by criminal groups. They have not been verified and may be false or incomplete.
+> They must not be used to prospect, solicit or advertise to the listed organisations.
+
+Public beta: [join on TestFlight](https://testflight.apple.com/join/Nw6wue3r). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## Features
+
+- **Feed:** latest victims grouped by day, filtered by country and sector
+- **Search:** by company or domain, country and sector
+- **Groups:** profile, MITRE ATT&CK techniques, vulnerabilities, tools and contact methods (names only, never addresses)
+- **Statistics:** claims per month and top groups, sectors and countries, each tappable
+- Sharing, and a 30-minute local cache that also serves as offline data
+
+## Requirements
+
+- Xcode with the iOS 17 SDK or later
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`)
+- A Ransomware.live API Pro key, for live data
+
+## Build
+
+Without a key the app builds and shows invented sample data:
+
+```bash
+xcodegen generate
+```
+
+Then open `RansomwareLive.xcodeproj` and run.
+
+## API key
+
+The app reads its key for `api-pro.ransomware.live` from `App/Secrets.plist`, which git ignores:
+
+```bash
+cp Secrets.example.plist App/Secrets.plist
+```
+
+Put your key in `APIToken`, then run `xcodegen generate` again. Archiving without a key fails on purpose.
+
+A key shipped inside an app can be extracted by anyone who has the app, so use one you can replace.
+
+## Development notes
+
+- Responses are reused for 30 minutes, across launches. Pulling down on a list fetches fresh data, and About can reset the cache.
+- Launch with `-sampleData YES` to show sample data even when a key is present.
+- Behind a proxy that inspects HTTPS, the iOS Simulator rejects the certificate
+  ("A TLS error caused the secure connection to fail") until it trusts the proxy's root certificate:
+
+```bash
+xcrun simctl keychain booted add-root-cert /path/to/root.cer
+```
+
+## Publishing your own build
+
+Change the bundle ID (`live.ransomware.ios`) and `DEVELOPMENT_TEAM` in `project.yml`. Archive with `xcodebuild archive`,
+then run `xcodebuild -exportArchive`. If the export fails with "Copy failed", run it with
+`PATH=/usr/bin:/bin:/usr/sbin:/sbin`: a Homebrew `rsync` causes this.
+
+## Third-party
+
+The title font is [Permanent Marker](https://fonts.google.com/specimen/Permanent+Marker), under the Apache License 2.0
+([LICENSE-PermanentMarker.txt](LICENSE-PermanentMarker.txt)).
+
+## License
+
+The code is under the [MIT License](LICENSE).

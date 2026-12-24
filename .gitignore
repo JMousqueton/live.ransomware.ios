@@ -1,0 +1,6 @@
+*.xcodeproj
+# Holds the API key: never commit it.
+App/Secrets.plist
+build/
+DerivedData/
+.DS_Store

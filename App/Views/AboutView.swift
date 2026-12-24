@@ -1,0 +1,53 @@
+import SwiftUI
+
+struct AboutView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var cleared = false
+    @State private var confirming = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Link("Data from ransomware.live", destination: URL(string: "https://www.ransomware.live")!)
+                Section {
+                    Text("Ransomware.live indexes information that ransomware groups publish on their publicly reachable leak sites, along with open sources. We do not download, host or redistribute stolen data, and we take steps to redact sensitive content from screenshots, which stay blurred in this app until you tap them.")
+                    Text("Listings reflect claims made by criminal groups and have not been verified by Ransomware.live. Inclusion does not mean an organisation was breached or acted wrongly. Affected organisations can [request a review or takedown](https://www.ransomware.live/support).")
+                    Text("This app supports public awareness, research, law enforcement and cyber-resilience. The information shown here must not be used to prospect, solicit or advertise to the listed organisations: Ransomware.live never does so, and such use is prohibited by our [Terms & Conditions](https://www.ransomware.live/t&c).")
+                } header: {
+                    Label("Legal disclaimer", systemImage: "building.columns.fill")
+                }
+                .font(.footnote)
+                Section {
+                    LabeledContent("Data kept for", value: "\(Int(APIClient.cacheLifetime / 60)) minutes")
+                    // Re-read often, so it follows a reset and the reload after it.
+                    TimelineView(.periodic(from: .now, by: 2)) { context in
+                        let oldest = APIClient.savedDates().min()
+                        LabeledContent("Cache age", value: oldest.map { AgeBar.age($0, at: context.date) } ?? "empty")
+                    }
+                    Button(role: .destructive) {
+                        confirming = true
+                    } label: {
+                        Label(cleared ? "Cache cleared" : "Reset cache", systemImage: cleared ? "checkmark" : "trash")
+                            .foregroundStyle(cleared ? Color.secondary : Color.red)
+                    }
+                    .disabled(cleared)
+                    .alert("Reset the cache?", isPresented: $confirming) {
+                        Button("Reset", role: .destructive) {
+                            APIClient.clearCache()
+                            cleared = true
+                        }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("Saved data is removed from this device and downloaded again. If you are offline, nothing can be shown until you reconnect.")
+                    }
+                } header: {
+                    Label("Local cache", systemImage: "internaldrive.fill")
+                } footer: {
+                    Text("Data is saved on this device and reused for \(Int(APIClient.cacheLifetime / 60)) minutes. Pull down on a list to refresh sooner. Saved copies are also shown when you are offline, and resetting removes them. Cache age is that of the oldest saved copy.")
+                }
+            }
+            .navigationTitle("About")
+            .toolbar { Button("Done") { dismiss() } }
+        }
+    }
+}
