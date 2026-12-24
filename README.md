@@ -22,6 +22,10 @@ Public beta: [join on TestFlight](https://testflight.apple.com/join/Nw6wue3r). C
 - **Statistics:** claims per month and top groups, sectors and countries, each tappable
 - Sharing, and a 30-minute local cache that also serves as offline data
 
+## Update check
+
+Each time it comes to the front, the app reads [version.txt](version.txt) from this repository. If the number there is higher than the app's build number, it offers to open TestFlight. Change the file only once that build can be installed by testers. If you fork the app, change the address in `App/Data/UpdateCheck.swift`.
+
 ## Requirements
 
 - Xcode with the iOS 17 SDK or later

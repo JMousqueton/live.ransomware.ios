@@ -21,6 +21,7 @@ struct RansomwareLiveApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(model)
+                .modifier(UpdatePrompt())
         }
     }
 }

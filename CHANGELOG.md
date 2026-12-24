@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The app asks you to update, with a button to open TestFlight, when `version.txt` in this repository names a newer build.
+
 ## 0.1 (Build 4) - 2026-12-24
 
 ### Security
