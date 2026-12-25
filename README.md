@@ -18,8 +18,9 @@ Public beta: [join on TestFlight](https://testflight.apple.com/join/Nw6wue3r). C
 
 - **Feed:** latest victims grouped by day, filtered by country and sector
 - **Search:** by company or domain, country and sector
-- **Groups:** profile, MITRE ATT&CK techniques, vulnerabilities, tools and contact methods (names only, never addresses)
+- **Groups:** claims per month, top countries and sectors, profile, MITRE ATT&CK techniques, vulnerabilities, tools and contact methods (names only, never addresses)
 - **Statistics:** claims per month and top groups, sectors and countries, each tappable
+- **Widget and Siri:** a home screen widget, and "Latest victims in France" from Siri or Shortcuts
 - Sharing, and a 30-minute local cache that also serves as offline data
 
 ## Update check
@@ -50,7 +51,7 @@ The app reads its key for `api-pro.ransomware.live` from `App/Secrets.plist`, wh
 cp Secrets.example.plist App/Secrets.plist
 ```
 
-Put your key in `APIToken`, then run `xcodegen generate` again. Archiving without a key fails on purpose.
+Put your key in `APIToken`. `CVEPassphrase` is optional: it is the website's passphrase for CVE page addresses, and without it a tapped CVE opens the group's page. Then run `xcodegen generate` again. Archiving without a key fails on purpose.
 
 A key shipped inside an app can be extracted by anyone who has the app, so use one you can replace.
 

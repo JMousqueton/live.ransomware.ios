@@ -11,6 +11,8 @@ struct RansomwareLiveApp: App {
     @StateObject private var model = AppModel()
 
     init() {
+        // Tells Siri which countries its phrases can name.
+        RansomwareShortcuts.updateAppShortcutParameters()
         // The font of the Feed title (Permanent Marker, Apache 2.0).
         if let font = Bundle.main.url(forResource: "PermanentMarker-Regular", withExtension: "ttf") {
             CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil)

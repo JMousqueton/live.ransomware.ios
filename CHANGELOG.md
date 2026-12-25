@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1 (Build 7) - 2026-12-25
+
+- Group pages show claims per month and the top countries and sectors over six months.
+- A coloured dot shows each vulnerability's CVSS severity on group pages.
+- Tapping a CVE on a group page opens its page on ransomware.live.
+- Home screen widget with this month's count and the latest claims, each with the company logo and group tag, in three sizes.
+- Siri and Shortcuts: "Latest victims in France on Ransomware.live".
+
 ## 0.1 (Build 6) - 2026-12-24
 
 - About shows the version and build at the bottom, and says when an update is available.

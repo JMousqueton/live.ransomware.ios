@@ -60,8 +60,12 @@ struct GroupDetailView: View {
             let group = GroupDetail(try await model.client.get(["groups", name]))
             // The logos are an extra: the page still shows if this listing fails.
             let iocs = try? await model.client.get(["iocs"])
-            return (group: group, contacts: iocs.map { ContactChannel.list($0, group: name) } ?? [])
-        } content: { group, contacts in
+            // Six months of claims feed the charts; also an extra.
+            let claims = try? await model.client.get(["victims"], query: ["group": name, "months": "6"])
+            let recent = claims.map(Victim.list)?
+                .sorted { ($0.discovered ?? .distantPast) > ($1.discovered ?? .distantPast) } ?? []
+            return (group: group, contacts: iocs.map { ContactChannel.list($0, group: name) } ?? [], recent: recent)
+        } content: { group, contacts, recent in
             List {
                 Section {
                     if let count = group.victims { IconRow(symbol: "target", title: "Victims", value: "\(count)") }
@@ -79,6 +83,7 @@ struct GroupDetailView: View {
                 } header: {
                         Label("Activity", systemImage: "waveform.path.ecg")
                     }
+                GroupTrends(name: name, victims: recent)
                 if !contacts.isEmpty {
                     // Logo and name only: no address and nothing to tap.
                     Section {
@@ -108,12 +113,7 @@ struct GroupDetailView: View {
                 if !group.vulnerabilities.isEmpty {
                     Section {
                         ForEach(group.vulnerabilities) { item in
-                            LabeledContent {
-                                Text(item.score.map { "CVSS \($0)" } ?? "")
-                            } label: {
-                                Text(item.id)
-                                if let product = item.product { Text(product) }
-                            }
+                            VulnerabilityRow(item: item, group: name)
                         }
                     } header: {
                         Label("Exploited vulnerabilities", systemImage: "exclamationmark.shield.fill")
@@ -156,5 +156,60 @@ struct GroupVictimsView: View {
         }
         .navigationTitle("\(name) victims")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// A CVE with its product and score; tapping it opens the CVE's page on ransomware.live.
+private struct VulnerabilityRow: View {
+    let item: GroupDetail.Vulnerability
+    let group: String
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Button {
+            openURL(CVELinks.url(for: item.id, group: group))
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.id).foregroundStyle(.primary)
+                    if let product = item.product {
+                        Text(product).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    if let score = item.score {
+                        HStack(spacing: 6) {
+                            SeverityDot(score: Double(score) ?? 0)
+                            Text("CVSS \(score)").font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                Spacer()
+                Image(systemName: "arrow.up.right").font(.footnote).foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens the CVE page on ransomware.live")
+    }
+}
+
+/// The CVSS v3 severity of a score, as a coloured dot.
+private struct SeverityDot: View {
+    let score: Double
+
+    private var severity: (name: String, color: Color) {
+        switch score {
+        case 9...: ("Critical", .red)
+        case 7..<9: ("High", .orange)
+        case 4..<7: ("Medium", .yellow)
+        case 0.1..<4: ("Low", .green)
+        default: ("None", .gray)
+        }
+    }
+
+    var body: some View {
+        Circle()
+            .fill(severity.color)
+            .frame(width: 10, height: 10)
+            .accessibilityLabel(severity.name)
     }
 }

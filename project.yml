@@ -3,11 +3,49 @@ options:
   bundleIdPrefix: live.ransomware
   deploymentTarget:
     iOS: "17.0"
+settings:
+  base:
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "7"
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: H9Q849FY93
+    CODE_SIGN_STYLE: Automatic
 targets:
+  RansomwareWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - App/Data/API.swift
+      - App/Data/BuiltInToken.swift
+      - App/Data/IssuerCheck.swift
+      - App/Data/LogoStore.swift
+      - App/Data/Models.swift
+      - App/Data/SampleData.swift
+      - App/Assets.xcassets
+      - App/PrivacyInfo.xcprivacy
+      - path: App/Secrets.plist
+        optional: true
+        buildPhase: resources
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Ransomware.live
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: live.ransomware.ios.widget
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
   RansomwareLive:
     type: application
     platform: iOS
     sources: [App]
+    dependencies:
+      - target: RansomwareWidget
     preBuildScripts:
       # Stops a release from going out on sample data because the key file is missing.
       - name: Require the API key for archives
@@ -22,11 +60,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: live.ransomware.ios
-        MARKETING_VERSION: "0.1"
-        CURRENT_PROJECT_VERSION: "6"
-        SWIFT_VERSION: "5.0"
-        DEVELOPMENT_TEAM: H9Q849FY93
-        CODE_SIGN_STYLE: Automatic
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.news
         TARGETED_DEVICE_FAMILY: "1,2"
