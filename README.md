@@ -14,6 +14,12 @@ Public beta: [join on TestFlight](https://testflight.apple.com/join/Nw6wue3r). C
   <img src="docs/screenshots/stats.png" alt="Statistics with claims per month and top groups" width="300">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/widget-medium.png" alt="Medium widget with this month's count and the three latest claims" width="360">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/widget-small.png" alt="Small widget with this month's count and the latest claim" width="170">
+</p>
+
 ## Features
 
 - **Feed:** latest victims grouped by day, filtered by country and sector
