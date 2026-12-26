@@ -6,7 +6,7 @@ options:
 settings:
   base:
     MARKETING_VERSION: "0.1"
-    CURRENT_PROJECT_VERSION: "9"
+    CURRENT_PROJECT_VERSION: "10"
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: H9Q849FY93
     CODE_SIGN_STYLE: Automatic
@@ -21,6 +21,7 @@ targets:
       - App/Data/IssuerCheck.swift
       - App/Data/LogoStore.swift
       - App/Data/Models.swift
+      - App/Data/RequestSigner.swift
       - App/Data/SampleData.swift
       - App/Assets.xcassets
       - App/PrivacyInfo.xcprivacy
