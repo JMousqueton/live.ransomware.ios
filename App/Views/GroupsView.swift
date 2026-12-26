@@ -6,7 +6,7 @@ struct GroupsView: View {
     @State private var byName = false
 
     var body: some View {
-        NavigationStack {
+        ListDetail(hint: "Select a group", symbol: "person.3") {
             Loader {
                 GroupSummary.list(try await model.client.get(["groups"]))
             } content: { groups in
@@ -26,7 +26,7 @@ struct GroupsView: View {
                     Section("\(shown.count) groups") {
                         ForEach(shown) { group in
                             NavigationLink {
-                                GroupDetailView(name: group.name)
+                                GroupDetailView(name: group.name).id(group.name)
                             } label: {
                                 HStack(spacing: 12) {
                                     IconTile(symbol: "person.3.fill", size: 34)

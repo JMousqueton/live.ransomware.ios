@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1 (Build 11) - 2026-12-26
+
+- On wide screens (iPhone Duo open, iPad, large iPhones held sideways), Feed, Search and Groups show the list and the details side by side.
+
 ## 0.1 (Build 8) - 2026-12-26
 
 - Victim pages show the website's editorial notices before the claim.

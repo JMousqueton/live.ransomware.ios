@@ -21,7 +21,7 @@ struct SearchView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        ListDetail(hint: "Select a victim", symbol: "magnifyingglass") {
             List {
                 PageHeading(title: "Search", symbol: "magnifyingglass")
                 SampleBanner()

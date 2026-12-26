@@ -7,7 +7,7 @@ struct FeedView: View {
     @AppStorage("feedSector") private var sector = ""
 
     var body: some View {
-        NavigationStack {
+        ListDetail(hint: "Select a victim", symbol: "target") {
             Loader {
                 Victim.list(try await model.client.get(["victims", "recent"]))
             } content: { victims in

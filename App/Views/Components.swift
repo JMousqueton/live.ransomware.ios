@@ -233,12 +233,35 @@ struct EmergingTag: View {
     }
 }
 
+/// A list with its details beside it when the window is wide (iPhone Duo open, iPad).
+/// In a narrow window the two collapse into one column that behaves like a stack.
+struct ListDetail<Content: View>: View {
+    let hint: String
+    let symbol: String
+    @ViewBuilder let list: () -> Content
+
+    var body: some View {
+        NavigationSplitView {
+            list()
+                // Keeps the cards of a full-width list instead of the sidebar look.
+                .listStyle(.insetGrouped)
+                .toolbar(removing: .sidebarToggle)
+                .navigationSplitViewColumnWidth(min: 320, ideal: 420, max: 520)
+        } detail: {
+            NavigationStack {
+                ContentUnavailableView(hint, systemImage: symbol)
+            }
+        }
+        .navigationSplitViewStyle(.balanced)
+    }
+}
+
 struct VictimRow: View {
     let victim: Victim
 
     var body: some View {
         NavigationLink {
-            VictimDetailView(victim: victim)
+            VictimDetailView(victim: victim).id(victim.id)
         } label: {
             HStack(spacing: 12) {
                 CompanyLogo(website: victim.website)
