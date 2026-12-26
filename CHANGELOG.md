@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1 (Build 8) - 2026-12-26
+
+- Victim pages show the website's editorial notices before the claim.
+- A red "Emerging" tag marks groups whose first claim is less than 30 days old.
+- About links to the privacy policy and has an icon in its heading.
+
 ## 0.1 (Build 7) - 2026-12-25
 
 - Group pages show claims per month and the top countries and sectors over six months.

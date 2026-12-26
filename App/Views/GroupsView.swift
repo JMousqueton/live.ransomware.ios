@@ -72,6 +72,11 @@ struct GroupDetailView: View {
                     if let date = group.firstSeen {
                         IconRow(symbol: "calendar", title: "First seen", value: date.formatted(date: .abbreviated, time: .omitted))
                     }
+                    if group.isEmerging {
+                        LabeledContent { EmergingTag() } label: {
+                            Label("Status", systemImage: "exclamationmark.triangle.fill")
+                        }
+                    }
                     if let date = group.lastSeen {
                         IconRow(symbol: "clock.fill", title: "Last seen", value: date.formatted(date: .abbreviated, time: .omitted))
                     }

@@ -2,7 +2,10 @@ import SwiftUI
 
 struct VictimDetailView: View {
     let victim: Victim
+    @EnvironmentObject private var model: AppModel
     @State private var revealed = false
+    @State private var isEmergingGroup = false
+    @State private var notices: [Notice] = []
 
     var body: some View {
         List {
@@ -11,7 +14,10 @@ struct VictimDetailView: View {
                     NavigationLink {
                         GroupDetailView(name: victim.group)
                     } label: {
-                        GroupTag(name: victim.group)
+                        HStack(spacing: 6) {
+                            GroupTag(name: victim.group)
+                            if isEmergingGroup { EmergingTag() }
+                        }
                     }
                 } label: {
                     Label("Group", systemImage: "person.3.fill")
@@ -26,6 +32,24 @@ struct VictimDetailView: View {
                 }
                 if let date = victim.discovered {
                     IconRow(symbol: "eye.fill", title: "Discovered", value: date.formatted(date: .abbreviated, time: .shortened))
+                }
+            }
+            ForEach(notices) { notice in
+                Section {
+                    Label {
+                        VStack(alignment: .leading, spacing: 4) {
+                            ForEach(Array(notice.lines.enumerated()), id: \.offset) { _, line in
+                                // Plain text for the same reason as the claim below.
+                                Text(verbatim: line)
+                                    .font(line.hasPrefix("Notice ·") ? .caption : .body)
+                                    .foregroundStyle(line.hasPrefix("Notice ·") ? .secondary : .primary)
+                            }
+                        }
+                        .textSelection(.enabled)
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.red)
+                    }
                 }
             }
             if let summary = victim.summary {
@@ -72,6 +96,14 @@ struct VictimDetailView: View {
                     if let url = victim.permalink, isSafe(url) { Link(destination: url) { Label("View on ransomware.live", systemImage: "arrow.up.right.square") } }
                 }
             }
+        }
+        .task(id: victim.id) {
+            if let page = victim.permalink { notices = await Notice.load(from: page) }
+        }
+        .task(id: victim.group) {
+            // An extra: the page shows without the tag if the group can't be loaded.
+            let detail = try? await model.client.get(["groups", victim.group])
+            isEmergingGroup = detail.map { GroupDetail($0).isEmerging } ?? false
         }
         .navigationTitle(victim.name)
         .navigationBarTitleDisplayMode(.inline)

@@ -10,6 +10,7 @@ struct AboutView: View {
     var body: some View {
         NavigationStack {
             Form {
+                PageHeading(title: "About", symbol: "info.circle.fill")
                 Link("Data from ransomware.live", destination: URL(string: "https://www.ransomware.live")!)
                 Section {
                     Text("Ransomware.live indexes information that ransomware groups publish on their publicly reachable leak sites, along with open sources. We do not download, host or redistribute stolen data, and we take steps to redact sensitive content from screenshots, which stay blurred in this app until you tap them.")
@@ -19,6 +20,11 @@ struct AboutView: View {
                     Label("Legal disclaimer", systemImage: "building.columns.fill")
                 }
                 .font(.footnote)
+                Section {
+                    Link(destination: URL(string: "https://www.ransomware.live/privacy-ios")!) {
+                        Label("Privacy policy", systemImage: "hand.raised.fill")
+                    }
+                }
                 Section {
                     LabeledContent("Data kept for", value: "\(Int(APIClient.cacheLifetime / 60)) minutes")
                     // Re-read often, so it follows a reset and the reload after it.
@@ -68,7 +74,7 @@ struct AboutView: View {
                     .listRowBackground(Color.clear)
                 }
             }
-            .navigationTitle("About")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
             .task { outdated = await UpdateCheck.isOutdated() }
         }

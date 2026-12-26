@@ -189,6 +189,12 @@ struct GroupDetail {
     let vulnerabilities: [Vulnerability]
     let tools: [Fact]
 
+    /// First claim less than 30 days ago, the website's window for a new group.
+    var isEmerging: Bool {
+        guard let firstSeen else { return false }
+        return Date().timeIntervalSince(firstSeen) < 30 * 24 * 60 * 60
+    }
+
     init(_ response: JSON) {
         var json = response["group"].object != nil ? response["group"] : response
         if json.raw is [Any] { json = json.array.first ?? JSON(nil) }

@@ -217,6 +217,22 @@ struct GroupTag: View {
     }
 }
 
+/// Marks a group whose first claim is recent, so its claims call for caution.
+struct EmergingTag: View {
+    var body: some View {
+        Text("Emerging")
+            .font(.caption.weight(.semibold))
+            .lineLimit(1)
+            .fixedSize()
+            .foregroundStyle(.red)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(.red.opacity(0.1)))
+            .overlay(Capsule().strokeBorder(.red.opacity(0.4)))
+            .accessibilityLabel("Emerging group")
+    }
+}
+
 struct VictimRow: View {
     let victim: Victim
 
