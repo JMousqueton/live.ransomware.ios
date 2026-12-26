@@ -11,6 +11,8 @@ struct RansomwareLiveApp: App {
     @StateObject private var model = AppModel()
 
     init() {
+        // Clears out old copies even before anything is loaded.
+        APIClient.removeExpired()
         // Tells Siri which countries its phrases can name.
         RansomwareShortcuts.updateAppShortcutParameters()
         // The font of the Feed title (Permanent Marker, Apache 2.0).

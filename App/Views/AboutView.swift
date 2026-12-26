@@ -29,8 +29,8 @@ struct AboutView: View {
                     LabeledContent("Data kept for", value: "\(Int(APIClient.cacheLifetime / 60)) minutes")
                     // Re-read often, so it follows a reset and the reload after it.
                     TimelineView(.periodic(from: .now, by: 2)) { context in
-                        let oldest = APIClient.savedDates().min()
-                        LabeledContent("Cache age", value: oldest.map { AgeBar.age($0, at: context.date) } ?? "empty")
+                        let newest = APIClient.savedDates().max()
+                        LabeledContent("Last update", value: newest.map { AgeBar.age($0, at: context.date) } ?? "none")
                     }
                     Button(role: .destructive) {
                         confirming = true
@@ -51,7 +51,7 @@ struct AboutView: View {
                 } header: {
                     Label("Local cache", systemImage: "internaldrive.fill")
                 } footer: {
-                    Text("Data is saved on this device and reused for \(Int(APIClient.cacheLifetime / 60)) minutes. Pull down on a list to refresh sooner. Saved copies are also shown when you are offline, and resetting removes them. Cache age is that of the oldest saved copy.")
+                    Text("Data is saved on this device and reused for \(Int(APIClient.cacheLifetime / 60)) minutes. Pull down on a list to refresh sooner. When you are offline, saved copies up to \(Int(APIClient.offlineLifetime / 3600)) hours old are shown. Older ones are deleted, and resetting removes them all.")
                 }
                 Section {
                     VStack(spacing: 6) {

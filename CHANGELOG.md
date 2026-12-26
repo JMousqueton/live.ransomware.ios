@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1 (Build 12) - 2026-12-26
+
+- Saved data is deleted after 24 hours; until then it is still shown when offline.
+- About shows when data was last updated instead of the age of the oldest saved copy.
+
 ## 0.1 (Build 11) - 2026-12-26
 
 - On wide screens (iPhone Duo open, iPad, large iPhones held sideways), Feed, Search and Groups show the list and the details side by side.

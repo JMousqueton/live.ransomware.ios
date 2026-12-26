@@ -41,6 +41,8 @@ struct APIClient {
 
     /// How long a saved response is used before the API is asked again.
     static let cacheLifetime: TimeInterval = 30 * 60
+    /// How long a saved response is kept at all, to be shown when offline. Older ones are deleted.
+    static let offlineLifetime: TimeInterval = 24 * 60 * 60
     /// Set while the user pulls to refresh, to skip the saved response.
     @TaskLocal static var forceRefresh = false
     /// Set by a screen that wants to show the age of what it loads.
@@ -57,6 +59,7 @@ struct APIClient {
             url.append(queryItems: query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) })
         }
 
+        Self.removeExpired()
         let cached = Self.cacheFile(url)
         if !Self.forceRefresh,
            let saved = (try? cached.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate,
@@ -99,6 +102,19 @@ struct APIClient {
         let files = (try? FileManager.default.contentsOfDirectory(
             at: URL.cachesDirectory.appending(path: "api"), includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
         return files.compactMap { (try? $0.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate }
+    }
+
+    /// Deletes the saved responses that are past `offlineLifetime`.
+    static func removeExpired() {
+        let key = URLResourceKey.contentModificationDateKey
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: URL.cachesDirectory.appending(path: "api"), includingPropertiesForKeys: [key])) ?? []
+        for file in files {
+            if let saved = (try? file.resourceValues(forKeys: [key]))?.contentModificationDate,
+               Date().timeIntervalSince(saved) > offlineLifetime {
+                try? FileManager.default.removeItem(at: file)
+            }
+        }
     }
 
     private static func cacheFile(_ url: URL) -> URL {

@@ -28,7 +28,7 @@ Public beta: [join on TestFlight](https://testflight.apple.com/join/Nw6wue3r). C
 - **Statistics:** claims per month and top groups, sectors and countries, each tappable
 - **Widget and Siri:** a home screen widget, and "Latest victims in France" from Siri or Shortcuts
 - **Wide screens:** list and details side by side on an open iPhone Duo, on iPad and on large iPhones held sideways
-- Sharing, and a 30-minute local cache that also serves as offline data
+- Sharing, and a 30-minute local cache, with copies kept for 24 hours as offline data
 
 ## Update check
 
