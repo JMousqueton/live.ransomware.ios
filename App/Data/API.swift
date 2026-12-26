@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 enum APIError: LocalizedError {
@@ -46,6 +47,21 @@ struct APIClient {
     /// Set by a screen that wants to show the age of what it loads.
     @TaskLocal static var freshness: Freshness?
 
+    /// "<iOS version>%<app version>(Build <number>)", for example "18.2%0.1(Build 8)": the part of the `v` parameter that identifies the caller.
+    private static let versions: String = {
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        // Written the way iOS shows it: 18.2, or 18.2.1 when there is a patch number.
+        let system = "\(os.majorVersion).\(os.minorVersion)" + (os.patchVersion > 0 ? ".\(os.patchVersion)" : "")
+        let app = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        return "\(system)%\(app)(Build \(build))"
+    }()
+
+    /// Sent as `v` with every API request: SHA-256, in hex, of the versions followed by the API key.
+    static func versionHash(salt: String) -> String {
+        SHA256.hash(data: Data((versions + salt).utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
     func get(_ path: [String], query: [String: String] = [:]) async throws -> JSON {
         guard let token else { return try SampleData.response(path, query: query) }
 
@@ -66,7 +82,8 @@ struct APIClient {
             return json
         }
 
-        var request = URLRequest(url: url, timeoutInterval: 60)
+        let versioned = url.appending(queryItems: [URLQueryItem(name: "v", value: Self.versionHash(salt: token))])
+        var request = URLRequest(url: versioned, timeoutInterval: 60)
         request.setValue(token, forHTTPHeaderField: "X-API-KEY")
         let issuer = IssuerCheck()
         do {
