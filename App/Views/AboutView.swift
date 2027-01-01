@@ -46,7 +46,7 @@ struct AboutView: View {
                         }
                         Button("Cancel", role: .cancel) {}
                     } message: {
-                        Text("Saved data is removed from this device and downloaded again. If you are offline, nothing can be shown until you reconnect.")
+                        Text("Saved data, logos and recent searches are removed from this device. Data is downloaded again. If you are offline, nothing can be shown until you reconnect.")
                     }
                 } header: {
                     Label("Local cache", systemImage: "internaldrive.fill")

@@ -23,7 +23,7 @@ struct GroupsView: View {
                         Text("Name").tag(true)
                     }
                     .pickerStyle(.segmented)
-                    Section("\(shown.count) groups") {
+                    Section(shown.count == 1 ? "1 group" : "\(shown.count.formatted()) groups") {
                         ForEach(shown) { group in
                             NavigationLink {
                                 GroupDetailView(name: group.name).id(group.name)
@@ -57,18 +57,22 @@ struct GroupDetailView: View {
 
     var body: some View {
         Loader {
-            let group = GroupDetail(try await model.client.get(["groups", name]))
+            let client = model.client
+            // The three requests run together, so the page waits only for the slowest.
+            async let detail = client.get(["groups", name])
             // The logos are an extra: the page still shows if this listing fails.
-            let iocs = try? await model.client.get(["iocs"])
+            async let listing = try? client.get(["iocs"])
             // Six months of claims feed the charts; also an extra.
-            let claims = try? await model.client.get(["victims"], query: ["group": name, "months": "6"])
+            async let history = try? client.get(["victims"], query: ["group": name, "months": "6"])
+            let group = GroupDetail(try await detail)
+            let (iocs, claims) = await (listing, history)
             let recent = claims.map(Victim.list)?
                 .sorted { ($0.discovered ?? .distantPast) > ($1.discovered ?? .distantPast) } ?? []
             return (group: group, contacts: iocs.map { ContactChannel.list($0, group: name) } ?? [], recent: recent)
         } content: { group, contacts, recent in
             List {
                 Section {
-                    if let count = group.victims { IconRow(symbol: "target", title: "Victims", value: "\(count)") }
+                    if let count = group.victims { IconRow(symbol: "target", title: "Victims", value: count.formatted()) }
                     if let date = group.firstSeen {
                         IconRow(symbol: "calendar", title: "First seen", value: date.formatted(date: .abbreviated, time: .omitted))
                     }

@@ -22,11 +22,11 @@ Public beta: [join on TestFlight](https://testflight.apple.com/join/Nw6wue3r). C
 
 ## Features
 
-- **Feed:** latest victims grouped by day, filtered by country and sector
-- **Search:** by company or domain, country and sector
+- **Feed:** latest victims grouped by day, filtered by several countries and sectors; long-press a claim to share it or open its group or web page
+- **Search:** by company or domain, country and sector, with your recent searches
 - **Groups:** claims per month, top countries and sectors, profile, MITRE ATT&CK techniques, vulnerabilities, tools and contact methods (names only, never addresses)
 - **Statistics:** claims per month and top groups, sectors and countries, each tappable
-- **Widget and Siri:** a home screen widget, and "Latest victims in France" from Siri or Shortcuts
+- **Widget and Siri:** a home screen widget for all countries or one, where a tap opens the claim, and "Latest victims in France" from Siri or Shortcuts
 - **Wide screens:** list and details side by side on an open iPhone Duo, on iPad and on large iPhones held sideways
 - Sharing, and a 30-minute local cache, with copies kept for 24 hours as offline data
 

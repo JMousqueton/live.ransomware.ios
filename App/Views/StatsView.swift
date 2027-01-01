@@ -137,7 +137,7 @@ private struct BucketView: View {
                 .sorted { ($0.discovered ?? .distantPast) > ($1.discovered ?? .distantPast) }
         } content: { victims in
             List {
-                Section("\(victims.count) claims in 6 months") {
+                Section(victims.count == 1 ? "1 claim in 6 months" : "\(victims.count.formatted()) claims in 6 months") {
                     ForEach(victims) { VictimRow(victim: $0) }
                 }
             }

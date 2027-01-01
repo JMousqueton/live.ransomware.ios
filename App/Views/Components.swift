@@ -256,8 +256,23 @@ struct ListDetail<Content: View>: View {
     }
 }
 
+/// A page shown over the current screen, with a button to close it.
+struct SheetPage<Content: View>: View {
+    @Environment(\.dismiss) private var dismiss
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        NavigationStack {
+            content.toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
+            }
+        }
+    }
+}
+
 struct VictimRow: View {
     let victim: Victim
+    @State private var showsGroup = false
 
     var body: some View {
         NavigationLink {
@@ -291,6 +306,19 @@ struct VictimRow: View {
                     .font(.caption).foregroundStyle(.secondary)
                 }
             }
+        }
+        .contextMenu {
+            if let url = victim.permalink, url.isSafeWebLink {
+                ShareLink(item: url, subject: Text(victim.name),
+                          message: Text("\(victim.name): ransomware claim by \(victim.group)"))
+            }
+            Button { showsGroup = true } label: { Label("Open group", systemImage: "person.3") }
+            if let url = victim.permalink, url.isSafeWebLink {
+                Link(destination: url) { Label("Open website", systemImage: "arrow.up.right.square") }
+            }
+        }
+        .sheet(isPresented: $showsGroup) {
+            SheetPage { GroupDetailView(name: victim.group) }
         }
     }
 }

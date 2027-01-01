@@ -41,6 +41,12 @@ struct JSON {
 }
 
 enum PlainText {
+    /// Nil for the placeholders some claims carry instead of a text.
+    static func meaningful(_ text: String) -> String? {
+        let bare = text.lowercased().trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".-_[] ")))
+        return ["", "n/a", "na", "none", "null", "no description", "no description available"].contains(bare) ? nil : text
+    }
+
     /// Some descriptions carry HTML line breaks, tags and entities.
     static func from(_ text: String) -> String {
         // Most text has no markup; the replacements below are slow over thousands of claims.
@@ -104,7 +110,7 @@ struct Victim: Identifiable, Hashable {
         let activity = json.first("activity", "sector")
         sector = activity == "Not Found" ? nil : activity
         website = json.first("website", "domain")
-        summary = json.first("description").map(PlainText.from)
+        summary = json.first("description").map(PlainText.from).flatMap(PlainText.meaningful)
         attacked = APIDate.parse(json.first("attackdate", "published"))
         discovered = APIDate.parse(json.first("discovered"))
         screenshot = json.first("screenshot").flatMap { URL(string: $0) }
@@ -265,6 +271,13 @@ enum Sectors {
 }
 
 enum Country {
+    /// Every country code, ordered by name.
+    static let all: [String] = Locale.Region.isoRegions
+        .filter { $0.subRegions.isEmpty }
+        .map(\.identifier)
+        .filter { $0.count == 2 && $0.allSatisfy(\.isLetter) && name($0) != $0 }
+        .sorted { name($0) < name($1) }
+
     static func name(_ code: String) -> String {
         Locale(identifier: "en_US").localizedString(forRegionCode: code) ?? code
     }
@@ -273,5 +286,45 @@ enum Country {
         let letters = code.uppercased().unicodeScalars
         guard letters.count == 2, letters.allSatisfy({ (65...90).contains($0.value) }) else { return "🏳️" }
         return String(String.UnicodeScalarView(letters.compactMap { UnicodeScalar($0.value + 127397) }))
+    }
+}
+
+extension Victim {
+    /// Opens this claim in the app; the widget's taps use it.
+    /// `country` names the listing the claim came from, when it isn't the latest claims.
+    func appURL(country: String? = nil) -> URL {
+        var parts = URLComponents()
+        parts.scheme = "ransomwarelive"
+        parts.host = "victim"
+        parts.queryItems = [URLQueryItem(name: "id", value: id)]
+        if let country { parts.queryItems?.append(URLQueryItem(name: "country", value: country)) }
+        return parts.url!
+    }
+
+    static func linked(in url: URL) -> (id: String, country: String?)? {
+        guard url.scheme == "ransomwarelive", url.host() == "victim",
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+              let id = items.first(where: { $0.name == "id" })?.value else { return nil }
+        return (id, items.first { $0.name == "country" }?.value)
+    }
+}
+
+extension URL {
+    /// A web page that is safe to open or share, never a leak-site address.
+    var isSafeWebLink: Bool {
+        scheme == "https" && host()?.hasSuffix(".onion") == false
+    }
+}
+
+extension APIClient {
+    /// A country's newest claims and this month's count. Early in a month, when there are too few
+    /// to fill the widget, the list reaches back six months.
+    func claims(country: String) async throws -> (latest: [Victim], thisMonth: Int) {
+        let month = Victim.list(try await get(["victims"], query: ["country": country, "months": "1"]))
+        var found = month
+        if found.count < 6 {
+            found = Victim.list(try await get(["victims"], query: ["country": country, "months": "6"]))
+        }
+        return (found.sorted { ($0.discovered ?? .distantPast) > ($1.discovered ?? .distantPast) }, month.count)
     }
 }

@@ -104,8 +104,9 @@ struct APIClient {
         return files.compactMap { (try? $0.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate }
     }
 
-    /// Deletes the saved responses that are past `offlineLifetime`.
+    /// Deletes the saved responses that are past `offlineLifetime`, and old logos.
     static func removeExpired() {
+        LogoStore.removeExpired()
         let key = URLResourceKey.contentModificationDateKey
         let files = (try? FileManager.default.contentsOfDirectory(
             at: URL.cachesDirectory.appending(path: "api"), includingPropertiesForKeys: [key])) ?? []

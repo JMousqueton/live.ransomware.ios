@@ -10,6 +10,7 @@ struct SearchView: View {
     @State private var error: String?
     @State private var loading = false
     @State private var freshness: Freshness?
+    @AppStorage(RecentSearches.key) private var recent = ""
 
     private var query: [String: String] {
         var query: [String: String] = [:]
@@ -46,10 +47,28 @@ struct SearchView: View {
                 } else if let error {
                     Text(error).foregroundStyle(.secondary)
                 } else if let results {
-                    Section("\(results.count) results") {
+                    Section(results.count == 1 ? "1 result" : "\(results.count.formatted()) results") {
                         ForEach(results) { VictimRow(victim: $0) }
                     }
                 } else {
+                    if !recent.isEmpty && query.isEmpty {
+                        Section {
+                            ForEach(RecentSearches.list(recent), id: \.self) { keyword in
+                                Button {
+                                    text = keyword
+                                } label: {
+                                    Label(keyword, systemImage: "clock.arrow.circlepath")
+                                        .foregroundStyle(.primary)
+                                }
+                            }
+                        } header: {
+                            HStack {
+                                Text("Recent searches")
+                                Spacer()
+                                Button("Clear") { recent = "" }.font(.subheadline)
+                            }
+                        }
+                    }
                     // No row background: a white pill here reads as a second search box.
                     Text("Enter a company or domain, or pick a filter.")
                         .font(.footnote)
@@ -72,7 +91,13 @@ struct SearchView: View {
                     sectors = Sectors.list(json)
                 }
             }
-            .task(id: query) { await search(query) }
+            .task(id: query) {
+                await search(query)
+                // Remembered only once it has stayed on screen, so half-typed words are not kept.
+                guard let keyword = query["q"], results?.isEmpty == false,
+                      (try? await Task.sleep(for: .seconds(2))) != nil else { return }
+                recent = RecentSearches.adding(keyword, to: recent)
+            }
         }
     }
 

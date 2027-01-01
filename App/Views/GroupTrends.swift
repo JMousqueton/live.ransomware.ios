@@ -64,7 +64,7 @@ struct GroupTrends: View {
                 ForEach(buckets) { bucket in
                     NavigationLink {
                         List {
-                            Section("\(bucket.count) claims in 6 months") {
+                            Section(bucket.count == 1 ? "1 claim in 6 months" : "\(bucket.count.formatted()) claims in 6 months") {
                                 ForEach(victims.filter { $0[keyPath: field] == bucket.key }) { VictimRow(victim: $0) }
                             }
                         }

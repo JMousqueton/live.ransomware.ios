@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -5,39 +6,48 @@ struct ClaimsEntry: TimelineEntry {
     let date: Date
     let monthCount: Int?
     let claims: [Victim]
+    /// Nil for all countries.
+    var country: String? = nil
     /// Keyed by claim id. A widget can't load images while drawing, so they arrive with the entry.
     var logos: [String: UIImage] = [:]
 }
 
-struct ClaimsProvider: TimelineProvider {
+struct ClaimsProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> ClaimsEntry {
         let sample = (try? SampleData.response(["victims", "recent"], query: [:])).map(Victim.list) ?? []
         return ClaimsEntry(date: Date(), monthCount: 1234, claims: sample)
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (ClaimsEntry) -> Void) {
-        if context.isPreview { return completion(placeholder(in: context)) }
-        Task { completion(await load()) }
+    func snapshot(for configuration: WidgetSettings, in context: Context) async -> ClaimsEntry {
+        context.isPreview ? placeholder(in: context) : await load(configuration.code)
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<ClaimsEntry>) -> Void) {
-        Task {
-            let entry = await load()
-            // iOS decides the exact moment; the client reuses responses for 30 minutes anyway.
-            completion(Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(APIClient.cacheLifetime))))
-        }
+    func timeline(for configuration: WidgetSettings, in context: Context) async -> Timeline<ClaimsEntry> {
+        let entry = await load(configuration.code)
+        // iOS decides the exact moment; the client reuses responses for 30 minutes anyway.
+        return Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(APIClient.cacheLifetime)))
     }
 
-    private func load() async -> ClaimsEntry {
+    private func load(_ country: String?) async -> ClaimsEntry {
         let client = APIClient(token: BuiltInToken.value)
-        let recent = try? await client.get(["victims", "recent"])
-        let summary = try? await client.get(["stats", "summary"], query: ["months": "1"])
-        let claims = recent.map(Victim.list)?
-            .sorted { ($0.discovered ?? .distantPast) > ($1.discovered ?? .distantPast) } ?? []
+        let claims: [Victim]
+        let monthCount: Int?
+        if let country {
+            let found = try? await client.claims(country: country)
+            claims = found?.latest ?? []
+            monthCount = found?.thisMonth
+        } else {
+            let recent = try? await client.get(["victims", "recent"])
+            let summary = try? await client.get(["stats", "summary"], query: ["months": "1"])
+            claims = recent.map(Victim.list)?
+                .sorted { ($0.discovered ?? .distantPast) > ($1.discovered ?? .distantPast) } ?? []
+            monthCount = summary?["months"].array.last?["count"].int
+        }
         return ClaimsEntry(
             date: Date(),
-            monthCount: summary?["months"].array.last?["count"].int,
+            monthCount: monthCount,
             claims: claims,
+            country: country,
             logos: await logos(for: Array(claims.prefix(6))))
     }
 
@@ -70,6 +80,9 @@ struct ClaimsWidgetView: View {
 
     private var shown: Int { family == .systemLarge ? 6 : 3 }
 
+    /// Follows "this month" when the widget is set to a country.
+    private var place: String { entry.country.map { " \(Country.flag($0))" } ?? "" }
+
     var body: some View {
         Group {
             if entry.monthCount == nil && entry.claims.isEmpty {
@@ -80,7 +93,7 @@ struct ClaimsWidgetView: View {
                     brand
                     Spacer(minLength: 0)
                     count.font(.system(size: 30, weight: .bold))
-                    Text("claims this month").font(.caption).foregroundStyle(.secondary)
+                    Text("claims this month\(place)").font(.caption).foregroundStyle(.secondary)
                     if let latest = entry.claims.first {
                         HStack(spacing: 5) {
                             logo(latest, size: 20)
@@ -91,19 +104,27 @@ struct ClaimsWidgetView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // The small size has a single tap target.
+                .widgetURL(entry.claims.first?.appURL(country: entry.country))
             } else {
                 VStack(alignment: .leading, spacing: family == .systemLarge ? 10 : 6) {
                     HStack(alignment: .firstTextBaseline) {
                         brand
                         Spacer()
                         count.font(.headline)
-                        Text("this month").font(.caption).foregroundStyle(.secondary)
+                        Text("this month\(place)").font(.caption).foregroundStyle(.secondary)
                     }
                     ForEach(entry.claims.prefix(shown)) { claim in
-                        if family == .systemLarge {
-                            largeRow(claim)
-                        } else {
-                            mediumRow(claim)
+                        Link(destination: claim.appURL(country: entry.country)) {
+                            Group {
+                                if family == .systemLarge {
+                                    largeRow(claim)
+                                } else {
+                                    mediumRow(claim)
+                                }
+                            }
+                            .foregroundStyle(Color.primary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
                     Spacer(minLength: 0)
@@ -193,7 +214,7 @@ struct ClaimsWidgetView: View {
 @main
 struct RansomwareWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "latest-claims", provider: ClaimsProvider()) { entry in
+        AppIntentConfiguration(kind: "latest-claims", intent: WidgetSettings.self, provider: ClaimsProvider()) { entry in
             ClaimsWidgetView(entry: entry)
         }
         .configurationDisplayName("Latest claims")

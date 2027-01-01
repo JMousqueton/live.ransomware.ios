@@ -92,8 +92,8 @@ struct VictimDetailView: View {
             }
             if victim.press != nil || victim.permalink != nil {
                 Section("Links") {
-                    if let url = victim.press, isSafe(url) { Link(destination: url) { Label("Press coverage", systemImage: "newspaper.fill") } }
-                    if let url = victim.permalink, isSafe(url) { Link(destination: url) { Label("View on ransomware.live", systemImage: "arrow.up.right.square") } }
+                    if let url = victim.press, url.isSafeWebLink { Link(destination: url) { Label("Press coverage", systemImage: "newspaper.fill") } }
+                    if let url = victim.permalink, url.isSafeWebLink { Link(destination: url) { Label("View on ransomware.live", systemImage: "arrow.up.right.square") } }
                 }
             }
         }
@@ -109,14 +109,10 @@ struct VictimDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // Shares the website page, never a leak-site address.
-            if let url = victim.permalink, isSafe(url) {
+            if let url = victim.permalink, url.isSafeWebLink {
                 ShareLink(item: url, subject: Text(victim.name),
                           message: Text("\(victim.name): ransomware claim by \(victim.group)"))
             }
         }
-    }
-
-    private func isSafe(_ url: URL) -> Bool {
-        url.scheme == "https" && url.host()?.hasSuffix(".onion") == false
     }
 }

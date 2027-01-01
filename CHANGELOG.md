@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1 (Build 13) - 2027-01-01
+
+- Tapping a claim in the widget opens that victim's page.
+- Long-press a claim in any list to share it, open its group or open its web page.
+- The Feed filter takes several countries and several sectors at once. It can also show claims with no country or no sector.
+- The widget can follow one country: long-press it and choose Edit Widget.
+- Claims with no real text no longer show an empty "Claim" box.
+- Group pages load faster.
+- Company logos are kept on the device for 7 days.
+- Search lists your recent searches, kept on the device only.
+- Fixed wording such as "1 results", and large numbers are written the same way everywhere.
+
 ## 0.1 (Build 12) - 2026-12-26
 
 - Saved data is deleted after 24 hours; until then it is still shown when offline.
